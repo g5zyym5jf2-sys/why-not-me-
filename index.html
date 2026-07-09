@@ -1115,9 +1115,11 @@ function buildTraining() {
     for(const [dayName, dayData] of Object.entries(TRAINING)) {
         html += `<div class="section-header" style="background:${dayData.color}">${dayName}</div>`;
         
+        let exIdx = 0;
         dayData.exercises.forEach(ex => {
             const baseKey = `${wk}_${dayName.substring(0,2)}_${ex.name}`;
-            const timerId = baseKey.replace(/[^a-zA-Z0-9]/g, '_');
+            const timerId = 'ex' + exIdx;
+            exIdx++;
             const pr = getPR(ex.name);
             const prHtml = pr > 0 ? `<span class="pr-badge">🏆 PR: ${pr}kg</span>` : '';
             html += `<div class="exercise">
@@ -1602,6 +1604,7 @@ function startExTimer(id, seconds) {
     activeTimers[id] = { remaining: seconds, total: seconds };
     
     const el = document.getElementById('timer_' + id);
+    if(!el) { console.error('Timer element not found:', 'timer_' + id); return; }
     el.style.color = 'var(--gold)';
     
     activeTimers[id].interval = setInterval(() => {
@@ -1609,14 +1612,16 @@ function startExTimer(id, seconds) {
         const r = activeTimers[id].remaining;
         const min = Math.floor(r / 60);
         const sec = r % 60;
-        el.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+        const timerEl = document.getElementById('timer_' + id);
+        if(!timerEl) { stopExTimer(id); return; }
+        timerEl.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
         
-        if(r <= 5 && r > 0) el.style.color = 'var(--red)';
+        if(r <= 5 && r > 0) timerEl.style.color = 'var(--red)';
         
         if(r <= 0) {
             stopExTimer(id);
-            el.textContent = '✅ GO!';
-            el.style.color = 'var(--green)';
+            timerEl.textContent = '✅ GO!';
+            timerEl.style.color = 'var(--green)';
             if(navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
             try {
                 const ctx = new (window.AudioContext || window.webkitAudioContext)();
