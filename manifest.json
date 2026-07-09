@@ -1,0 +1,18 @@
+{
+    "name": "Why not me? - Fitness Tracker",
+    "short_name": "Why not me?",
+    "description": "Training, Nutriție, Progress - Tot ce ai nevoie pentru transformare",
+    "start_url": "./iron-discipline.html",
+    "display": "standalone",
+    "background_color": "#0D0D0D",
+    "theme_color": "#0D0D0D",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "icon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

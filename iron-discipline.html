@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Why not me?">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0D0D0D">
+    <title>💪 Why not me?</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --bg: #0D0D0D; --card: #1C1C1E; --steel: #2C2C2E; --grey: #3A3A3C;
+            --red: #E63946; --orange: #F77F00; --gold: #FFB703; --green: #06D6A0;
+            --blue: #457B9D; --purple: #6C63FF; --white: #F8F9FA; --muted: #8E8E93;
+        }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--white); min-height: 100vh; padding-bottom: 80px; }
+        
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(28,28,30,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 2px solid var(--red); display: flex; z-index: 1000; padding: 8px 0; padding-bottom: env(safe-area-inset-bottom, 8px); }
+        .nav-item { flex: 1; text-align: center; padding: 6px 4px; color: var(--muted); font-size: 11px; cursor: pointer; transition: all 0.2s; }
+        .nav-item.active { color: var(--gold); transform: scale(1.1); }
+        .nav-item span { display: block; font-size: 20px; margin-bottom: 2px; }
+        
+        /* Pages */
+        .page { display: none; padding: 16px; }
+        .page.active { display: block; }
+        
+        /* Page backgrounds */
+        #page-dashboard { background: linear-gradient(rgba(13,13,13,0.55), rgba(13,13,13,0.7)), url('https://images.unsplash.com/photo-1526401485004-46910ecc8e51?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        #page-training { background: linear-gradient(rgba(13,13,13,0.5), rgba(13,13,13,0.65)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        #page-meals { background: linear-gradient(rgba(13,13,13,0.5), rgba(13,13,13,0.65)), url('https://images.unsplash.com/photo-1490818387583-1baba5e638af?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        #page-progress { background: linear-gradient(rgba(13,13,13,0.55), rgba(13,13,13,0.7)), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        #page-daily { background: linear-gradient(rgba(13,13,13,0.6), rgba(13,13,13,0.75)), url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        #page-settings { background: linear-gradient(rgba(13,13,13,0.55), rgba(13,13,13,0.7)), url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=800&q=60'); background-size: cover; background-position: center; background-attachment: fixed; }
+        
+        /* Hero */
+        .hero { background: linear-gradient(rgba(13,13,13,0.5), rgba(13,13,13,0.75)), url('https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800&q=70'); background-size: cover; background-position: center; padding: 50px 20px; border-radius: 16px; text-align: center; margin-bottom: 20px; border: 2px solid var(--red); box-shadow: 0 0 30px rgba(230,57,70,0.3); }
+        .hero h1 { color: var(--red); font-size: 1.8em; margin-bottom: 4px; text-shadow: 0 0 20px rgba(230,57,70,0.5); }
+        .hero p { color: var(--muted); font-size: 0.9em; }
+        .hero .target { color: var(--gold); font-size: 1.2em; font-weight: 700; margin-top: 12px; text-shadow: 0 0 10px rgba(255,183,3,0.3); }
+        
+        /* Cards */
+        .card { background: rgba(28,28,30,0.88); border-radius: 12px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--red); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .card-green { border-left-color: var(--green); }
+        .card-gold { border-left-color: var(--gold); }
+        .card-blue { border-left-color: var(--blue); }
+        .card-purple { border-left-color: var(--purple); }
+        .card h3 { font-size: 0.95em; color: var(--muted); margin-bottom: 6px; }
+        .card .value { font-size: 1.6em; font-weight: 800; color: var(--gold); }
+        .card .sub { font-size: 0.8em; color: var(--muted); }
+        
+        /* Metrics row */
+        .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+        .metrics .card { background: rgba(28,28,30,0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        
+        /* Section headers */
+        .section-header { background: linear-gradient(90deg, var(--red), var(--orange)); padding: 12px 16px; border-radius: 10px; margin: 16px 0 10px; font-weight: 700; font-size: 1em; box-shadow: 0 4px 15px rgba(230,57,70,0.2); }
+        .section-header.green { background: linear-gradient(90deg, var(--green), var(--blue)); }
+        .section-header.purple { background: linear-gradient(90deg, var(--purple), var(--blue)); }
+        .section-header.gold { background: linear-gradient(90deg, var(--gold), var(--orange)); color: #000; }
+        
+        /* Inputs */
+        input[type="number"], input[type="text"], select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--grey); background: var(--steel); color: var(--white); font-size: 16px; -webkit-appearance: none; }
+        input:focus, select:focus { border-color: var(--gold); outline: none; }
+        label { display: block; color: var(--muted); font-size: 0.8em; margin-bottom: 4px; margin-top: 10px; }
+        
+        /* Buttons */
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1em; font-weight: 700; cursor: pointer; margin-top: 12px; transition: transform 0.15s, box-shadow 0.15s; }
+        .btn:active { transform: scale(0.97); }
+        .btn-red { background: linear-gradient(135deg, var(--red), #c0392b); color: white; box-shadow: 0 4px 15px rgba(230,57,70,0.3); }
+        .btn-green { background: linear-gradient(135deg, var(--green), #059669); color: #000; box-shadow: 0 4px 15px rgba(6,214,160,0.3); }
+        .btn-grey { background: var(--grey); color: var(--muted); }
+        .btn-small { width: auto; padding: 8px 16px; font-size: 0.85em; margin: 4px; display: inline-block; border-radius: 8px; }
+        
+        /* Exercise row */
+        .exercise { background: rgba(28,28,30,0.85); padding: 12px; border-radius: 10px; margin-bottom: 8px; border-left: 3px solid var(--red); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .exercise .name { font-weight: 700; margin-bottom: 6px; }
+        .exercise .sets-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .exercise .set-input { width: 60px; padding: 8px; text-align: center; border-radius: 6px; border: 1px solid var(--grey); background: var(--steel); color: var(--white); font-size: 14px; }
+        .exercise .set-label { font-size: 10px; color: var(--muted); text-align: center; }
+        
+        /* Meal card */
+        .meal { background: rgba(28,28,30,0.85); padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; border-left: 3px solid var(--gold); display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .meal .time { color: var(--muted); font-size: 0.8em; }
+        .meal .desc { font-size: 0.9em; flex: 1; margin: 0 10px; }
+        .meal .kcal { color: var(--gold); font-weight: 700; font-size: 0.85em; white-space: nowrap; }
+        
+        /* Toast */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #000; padding: 12px 24px; border-radius: 10px; font-weight: 700; z-index: 9999; display: none; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        
+        /* Milestone */
+        .milestone { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--steel); border-radius: 8px; margin-bottom: 8px; }
+        .milestone.done { border: 1px solid var(--green); }
+        .milestone input { width: 22px; height: 22px; accent-color: var(--green); }
+        
+        /* Chart placeholder */
+        .chart-area { background: var(--card); border-radius: 12px; padding: 16px; margin: 12px 0; min-height: 200px; position: relative; }
+        .chart-bar { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 10px; }
+        .bar { flex: 1; background: var(--red); border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s; position: relative; }
+        .bar .bar-label { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--muted); }
+        .bar.green { background: var(--green); }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 0; margin-bottom: 16px; border-radius: 10px; overflow: hidden; }
+        .tab { flex: 1; padding: 10px; text-align: center; background: var(--steel); color: var(--muted); font-size: 0.85em; font-weight: 600; cursor: pointer; border: none; }
+        .tab.active { background: var(--red); color: white; }
+        
+        /* Daily log grid */
+        .log-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .log-row.four { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        
+        /* Scrollable */
+        .scroll-x { overflow-x: auto; white-space: nowrap; padding-bottom: 8px; }
+        
+        /* Streak badge */
+        .streak-badge { background: linear-gradient(135deg, var(--orange), var(--red)); padding: 8px 16px; border-radius: 20px; display: inline-block; font-weight: 700; font-size: 0.9em; margin: 8px 0; }
+        
+        /* Session timer */
+        .session-timer { background: var(--steel); padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-family: monospace; font-size: 1.1em; }
+        
+        /* PR badge */
+        .pr-badge { background: var(--gold); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.7em; font-weight: 800; margin-left: 6px; }
+        
+        /* Meal checkbox */
+        .meal-check { width: 20px; height: 20px; accent-color: var(--green); margin-right: 8px; flex-shrink: 0; }
+        
+        /* Quote */
+        .quote { font-style: italic; color: var(--muted); text-align: center; padding: 12px; font-size: 0.85em; border-left: 3px solid var(--gold); margin: 12px 0; background: var(--card); border-radius: 0 8px 8px 0; }
+        
+        /* Compliance bar */
+        .compliance-bar { height: 8px; background: var(--grey); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+        .compliance-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+        
+        /* Badges */
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 12px; font-size: 0.75em; font-weight: 700; margin: 3px; background: var(--steel); border: 1px solid var(--grey); }
+        .badge.earned { background: linear-gradient(135deg, var(--gold), var(--orange)); color: #000; border-color: var(--gold); }
+        .badge.locked { opacity: 0.4; }
+        
+        /* XP bar */
+        .xp-bar { background: var(--grey); border-radius: 10px; height: 12px; overflow: hidden; margin: 6px 0; }
+        .xp-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); border-radius: 10px; transition: width 0.8s; }
+        .xp-label { font-size: 0.75em; color: var(--muted); text-align: right; }
+        
+        /* Tomorrow preview */
+        .preview-card { background: linear-gradient(135deg, var(--card), var(--steel)); border: 1px solid var(--grey); border-radius: 12px; padding: 14px; margin: 8px 0; }
+        
+        /* Smart alert */
+        .smart-alert { background: var(--card); border-left: 4px solid var(--orange); padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 8px 0; font-size: 0.85em; }
+        .smart-alert.good { border-left-color: var(--green); }
+        .smart-alert.bad { border-left-color: var(--red); }
+        
+        /* Page transition */
+        .page { animation: pageIn 0.25s ease; }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Animated counter */
+        .anim-value { transition: all 0.5s ease; }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <!-- ============ PAGES ============ -->
+    
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+        <div class="hero">
+            <h1>💪 WHY NOT ME?</h1>
+            <p>Recompoziție Corporală — <span id="hero-weeks"></span> Săptămâni</p>
+            <div class="target" id="hero-target"></div>
+        </div>
+        
+        <div class="metrics">
+            <div class="card">
+                <h3>⚖️ Greutate</h3>
+                <div class="value" id="dash-weight">-- kg</div>
+                <div class="sub" id="dash-lost"></div>
+            </div>
+            <div class="card card-green">
+                <h3>🎯 Rămas</h3>
+                <div class="value" id="dash-remain">-- kg</div>
+                <div class="sub" id="dash-pct"></div>
+            </div>
+            <div class="card card-gold">
+                <h3>🔥 Deficit</h3>
+                <div class="value" id="dash-deficit">--</div>
+                <div class="sub">kcal/zi</div>
+            </div>
+            <div class="card card-blue">
+                <h3>📅 Durată</h3>
+                <div class="value" id="dash-weeks">--</div>
+                <div class="sub">săptămâni</div>
+            </div>
+        </div>
+        
+        <div class="section-header gold">🏆 Milestones</div>
+        <div id="milestones-list"></div>
+        
+        <div class="section-header">📊 Evoluție Greutate</div>
+        <div class="chart-area">
+            <div class="chart-bar" id="weight-chart"></div>
+        </div>
+        
+        <div class="section-header green">📊 Analytics</div>
+        <div id="dash-analytics"></div>
+        
+        <div class="section-header purple">🧠 Smart Suggestions</div>
+        <div id="dash-suggestions"></div>
+        
+        <div class="section-header" style="background:linear-gradient(90deg, var(--purple), var(--gold));">🏆 Level & Badges</div>
+        <div id="dash-xp"></div>
+        
+        <div class="section-header gold">📅 Mâine</div>
+        <div id="dash-tomorrow"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="page-progress" class="page">
+        <!-- Progress banner -->
+        <div style="background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.8)),url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=70');background-size:cover;background-position:center;border-radius:16px;padding:30px 20px;text-align:center;margin-bottom:16px;border:1px solid var(--gold);">
+            <div style="font-size:1.3em;font-weight:800;color:var(--gold);text-shadow:0 0 15px rgba(255,183,3,0.4);">📈 WORKOUT LOADING...</div>
+            <div style="background:var(--grey);border-radius:10px;height:14px;margin:12px 40px 0;overflow:hidden;">
+                <div id="progress-loading-bar" style="background:linear-gradient(90deg,var(--gold),var(--orange));height:100%;width:0%;border-radius:10px;transition:width 1s;"></div>
+            </div>
+            <div style="color:var(--muted);font-size:0.8em;margin-top:6px;" id="progress-loading-text">0% completat</div>
+        </div>
+        
+        <div class="section-header">📈 Adaugă Greutate</div>
+        <div class="card">
+            <label>Săptămâna</label>
+            <select id="prog-week"></select>
+            <label>Greutate (kg)</label>
+            <input type="number" id="prog-weight" step="0.1" placeholder="ex: 79.5">
+            <label>Talie (cm)</label>
+            <input type="number" id="prog-waist" step="0.5" placeholder="ex: 84">
+            <button class="btn btn-red" onclick="saveWeight()">💾 Salvează</button>
+            <button class="btn btn-grey" onclick="deleteWeight()">🗑️ Șterge intrarea</button>
+        </div>
+        
+        <div class="section-header green">📊 Istoric</div>
+        <div id="progress-table"></div>
+    </div>
+
+    <!-- DAILY LOG -->
+    <div id="page-daily" class="page">
+        <div class="section-header">📋 Daily Log</div>
+        <div class="card">
+            <div class="log-row">
+                <div><label>Săptămâna</label><select id="log-week"></select></div>
+                <div><label>Ziua</label><select id="log-day">
+                    <option value="0">Luni</option><option value="1">Marți</option>
+                    <option value="2">Miercuri</option><option value="3">Joi</option>
+                    <option value="4">Vineri</option><option value="5">Sâmbătă</option>
+                    <option value="6">Duminică</option>
+                </select></div>
+                <div><label>Tip</label><div id="log-type" style="padding:12px;border-radius:8px;text-align:center;font-weight:700;margin-top:4px;">-</div></div>
+            </div>
+            <div class="log-row four">
+                <div><label>🍽️ Mese</label><select id="log-meals"><option value="✓">✓ Da</option><option value="~">~ Parțial</option><option value="✗">✗ Nu</option></select></div>
+                <div><label>💧 Apă (L)</label><input type="number" id="log-water" step="0.5" min="0" max="6" placeholder="3"></div>
+                <div><label>😴 Somn (h)</label><input type="number" id="log-sleep" step="0.5" min="0" max="14" placeholder="7"></div>
+                <div><label>⚡ Energy</label><select id="log-energy"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></div>
+            </div>
+            <div class="log-row">
+                <div><label>🏋️ Gym</label><select id="log-gym"><option value="0">Nu</option><option value="1">Da ✓</option></select></div>
+                <div><label>🚶 Cardio</label><select id="log-cardio"><option value="0">Nu</option><option value="1">Da ✓</option></select></div>
+                <div><label>📝 Note</label><input type="text" id="log-notes" placeholder="..."></div>
+            </div>
+            <button class="btn btn-red" onclick="saveDailyLog()">💾 Salvează</button>
+            <button class="btn btn-grey" onclick="deleteDailyLog()">🗑️ Șterge</button>
+        </div>
+        
+        <div class="section-header green">📊 Sumar Săptămânal</div>
+        <div id="weekly-summary"></div>
+    </div>
+
+    <!-- TRAINING -->
+    <div id="page-training" class="page">
+        <!-- Training banner -->
+        <div style="background:linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.7)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=70');background-size:cover;background-position:center;border-radius:16px;padding:30px 20px;text-align:center;margin-bottom:16px;border:1px solid var(--orange);">
+            <div style="font-size:1.5em;font-weight:800;color:var(--orange);text-shadow:0 0 15px rgba(247,127,0,0.4);">🏋️ NO PAIN NO GAIN</div>
+            <div style="color:var(--muted);font-size:0.85em;margin-top:4px;">Shut up and train.</div>
+        </div>
+        
+        <!-- Rest Timer (sticky top) -->
+        <div id="timer-bar" style="position:sticky;top:0;z-index:100;background:var(--bg);padding:10px 0;">
+            <div class="card" style="border-left-color:var(--gold);padding:12px 16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <span style="font-size:0.85em;color:var(--muted);">⏱️ Rest Timer</span>
+                        <div id="timer-display" style="font-size:2.2em;font-weight:800;color:var(--gold);font-family:monospace;">0:00</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn-small btn-red" onclick="startTimer(60)">1:00</button>
+                        <button class="btn-small btn-red" onclick="startTimer(90)">1:30</button>
+                        <button class="btn-small btn-red" onclick="startTimer(120)">2:00</button>
+                        <button class="btn-small btn-red" onclick="startTimer(180)">3:00</button>
+                        <button class="btn-small btn-grey" onclick="stopTimer()">⏹️</button>
+                    </div>
+                </div>
+                <div style="background:var(--grey);border-radius:4px;height:6px;margin-top:8px;overflow:hidden;">
+                    <div id="timer-progress" style="background:var(--gold);height:100%;width:0%;border-radius:4px;transition:width 1s linear;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">🏋️ Training Plan</div>
+        
+        <!-- Session timer -->
+        <div class="card" style="border-left-color:var(--green);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <span style="color:var(--muted);font-size:0.8em;">⏱️ Durată sesiune</span>
+                <div id="session-display" class="session-timer">0:00</div>
+            </div>
+            <button class="btn-small btn-green" id="session-btn" onclick="startSession()">▶️ Start</button>
+        </div>
+        
+        <div class="card">
+            <label>Săptămâna</label>
+            <select id="train-week"></select>
+        </div>
+        <div id="training-content"></div>
+    </div>
+
+    <!-- MEALS -->
+    <div id="page-meals" class="page">
+        <!-- Meals banner -->
+        <div style="background:linear-gradient(rgba(0,0,0,0.3),rgba(0,0,0,0.6)),url('https://images.unsplash.com/photo-1490818387583-1baba5e638af?w=800&q=70');background-size:cover;background-position:center;border-radius:16px;padding:30px 20px;text-align:center;margin-bottom:16px;border:1px solid var(--green);">
+            <div style="font-size:1.4em;font-weight:800;color:var(--green);text-shadow:0 0 15px rgba(6,214,160,0.4);">🥗 HEALTHY LIFESTYLE</div>
+            <div style="color:var(--white);font-size:0.85em;margin-top:4px;">Mănâncă pentru performanță, nu doar pentru plăcere.</div>
+        </div>
+        
+        <div class="section-header gold">🍽️ Plan Alimentar — Săptămânal</div>
+        
+        <!-- Random meal button -->
+        <button class="btn btn-red" onclick="randomMeal()" style="margin-bottom:12px;">🎲 Ce mănânc azi? (Random)</button>
+        <div id="random-meal-result"></div>
+        
+        <div class="card">
+            <label>📅 Alege Săptămâna:</label>
+            <select id="meal-week" onchange="renderMealWeek()"></select>
+        </div>
+        <div id="meal-week-info" style="text-align:center;color:var(--muted);font-size:0.85em;margin:8px 0;"></div>
+        <div class="tabs">
+            <button class="tab active" id="tab-all" onclick="showMealView('all')">📅 Toată săpt</button>
+            <button class="tab" id="tab-training" onclick="showMealView('training')">🏋️ Training</button>
+            <button class="tab" id="tab-rest" onclick="showMealView('rest')">🛋️ Rest</button>
+        </div>
+        <div id="meals-content"></div>
+    </div>
+
+    <!-- GUIDE -->
+    <div id="page-guide" class="page">
+        <div class="section-header">📚 Ghid Complet</div>
+        <div id="guide-content"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="page-settings" class="page">
+        <!-- Settings banner -->
+        <div style="background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.85)),url('https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=800&q=60');background-size:cover;background-position:center;border-radius:16px;padding:25px 20px;text-align:center;margin-bottom:16px;border:1px solid var(--purple);">
+            <div style="font-size:1.3em;font-weight:800;color:var(--purple);text-shadow:0 0 15px rgba(108,99,255,0.4);">⚙️ CONFIGURARE</div>
+            <div style="color:var(--muted);font-size:0.85em;margin-top:4px;">Setează-ți parametrii și lasă aplicația să calculeze totul.</div>
+        </div>
+        
+        <div class="section-header" style="background:linear-gradient(90deg, var(--purple), var(--blue));">⚙️ Setări — Personalizare Plan</div>
+        
+        <div class="card card-purple">
+            <h3 style="color:var(--purple);font-size:1em;">📐 Datele Tale</h3>
+            <label>Greutate actuală (kg)</label>
+            <input type="number" id="set-weight" step="0.1" placeholder="81">
+            <label>Greutate țintă (kg)</label>
+            <input type="number" id="set-target" step="0.1" placeholder="70">
+            <label>Înălțime (cm)</label>
+            <input type="number" id="set-height" step="1" placeholder="175">
+            <label>Vârstă (ani)</label>
+            <input type="number" id="set-age" step="1" placeholder="30">
+        </div>
+        
+        <div class="card card-gold">
+            <h3 style="color:var(--gold);font-size:1em;">🏋️ Nivel activitate</h3>
+            <label>Zile antrenament / săptămână</label>
+            <select id="set-activity">
+                <option value="1.2">1-2 zile (sedentar)</option>
+                <option value="1.375" selected>3 zile (moderat)</option>
+                <option value="1.55">4-5 zile (activ)</option>
+                <option value="1.725">6 zile (foarte activ)</option>
+            </select>
+        </div>
+        
+        <div class="card">
+            <h3 style="color:var(--red);font-size:1em;">🎯 Obiectiv</h3>
+            <label>Tip obiectiv</label>
+            <select id="set-goal">
+                <option value="cut">Slăbire (pierdere grăsime)</option>
+                <option value="recomp">Recompoziție (slăbire + masă musculară)</option>
+                <option value="maintain">Mentenanță (păstrare greutate)</option>
+                <option value="bulk">Bulk (creștere masă musculară)</option>
+            </select>
+            <label>Ritm dorit</label>
+            <select id="set-rate">
+                <option value="300">Ușor (~0.3 kg/săpt)</option>
+                <option value="500" selected>Moderat (~0.5 kg/săpt)</option>
+                <option value="700">Agresiv (~0.7 kg/săpt)</option>
+            </select>
+        </div>
+        
+        <div class="card card-green">
+            <h3 style="color:var(--green);font-size:1em;">📊 Calcule Automate</h3>
+            <div id="set-calculations" style="font-size:0.9em;line-height:1.8;"></div>
+        </div>
+        
+        <button class="btn btn-red" onclick="saveSettings()">💾 Salvează și Recalculează</button>
+        <button class="btn btn-grey" onclick="resetAllData()">🗑️ Resetează TOATE datele</button>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('dashboard')"><span>🏠</span>Home</div>
+        <div class="nav-item" onclick="showPage('progress')"><span>📈</span>Progress</div>
+        <div class="nav-item" onclick="showPage('daily')"><span>📋</span>Log</div>
+        <div class="nav-item" onclick="showPage('training')"><span>🏋️</span>Training</div>
+        <div class="nav-item" onclick="showPage('meals')"><span>🍽️</span>Meniu</div>
+        <div class="nav-item" onclick="showPage('settings')"><span>⚙️</span>Setări</div>
+    </nav>
+
+<script>
+// ============================================================
+// CONFIG & DATA
+// ============================================================
+function getData() { return JSON.parse(localStorage.getItem('ironDiscipline') || '{}'); }
+function setData(d) { localStorage.setItem('ironDiscipline', JSON.stringify(d)); }
+
+const CFG = loadConfig();
+
+function loadConfig() {
+    const d = getData();
+    const settings = d.settings || {};
+    const weight = settings.weight || 81;
+    const target = settings.target || 70;
+    const height = settings.height || 175;
+    const age = settings.age || 30;
+    const activity = settings.activity || 1.375;
+    const goal = settings.goal || 'recomp';
+    const rate = settings.rate || 500;
+    
+    const bmr = 10 * weight + 6.25 * height - 5 * age - 5;
+    const tdee = Math.round(bmr * activity);
+    
+    let calT, calR;
+    if(goal === 'bulk') {
+        calT = tdee + 200;
+        calR = tdee + 100;
+    } else if(goal === 'maintain') {
+        calT = tdee;
+        calR = tdee;
+    } else {
+        // cut or recomp
+        calT = tdee - Math.round(rate * 0.6);
+        calR = tdee - Math.round(rate * 1.2);
+    }
+    
+    const deficit = tdee - Math.round((calT * 3 + calR * 4) / 7);
+    const weeks = Math.max(8, Math.ceil((weight - target) / 0.5));
+    
+    return {
+        startWeight: weight, target, height, age, activity,
+        weeks, calT, calR, protein: Math.round(weight * 2),
+        tdee, bmr: Math.round(bmr), deficit, goal, rate
+    };
+}
+
+const TRAINING = {
+    "Luni - FULL BODY A": { color: '#E63946', exercises: [
+        {name:"Bench Press",sets:"4×6-8",n:4,video:"https://www.youtube.com/watch?v=rT7DgCr-3pg"},
+        {name:"Barbell Row",sets:"4×8-10",n:4,video:"https://www.youtube.com/watch?v=FWJR5Ve8bnQ"},
+        {name:"Squat",sets:"3×8-10",n:3,video:"https://www.youtube.com/watch?v=ultWZbUMPL8"},
+        {name:"Overhead Press",sets:"3×8-10",n:3,video:"https://www.youtube.com/watch?v=2yjwXTZQDDI"},
+        {name:"Barbell Curl",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=kwG2ipFRgFo"},
+        {name:"Triceps Pushdown",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=2-LAMcpzODU"},
+        {name:"Plank",sets:"3×45-60s",n:3,video:"https://www.youtube.com/watch?v=ASdvN_XEl_c"}
+    ]},
+    "Miercuri - FULL BODY B": { color: '#2A9D8F', exercises: [
+        {name:"Deadlift",sets:"4×5-6",n:4,video:"https://www.youtube.com/watch?v=op9kVnSso6Q"},
+        {name:"Leg Press",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=IZxyjW7MPJQ"},
+        {name:"DB Shoulder Press",sets:"3×8-10",n:3,video:"https://www.youtube.com/watch?v=qEwKCR5JCog"},
+        {name:"Lat Pulldown",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=CAwf7n6Luuc"},
+        {name:"DB Lunges",sets:"3×10/pic",n:3,video:"https://www.youtube.com/watch?v=D7KaRcUTQeE"},
+        {name:"Face Pulls",sets:"3×15-20",n:3,video:"https://www.youtube.com/watch?v=rep-qVOkqgk"},
+        {name:"Ab Wheel",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=rqiTPHIBbMo"}
+    ]},
+    "Vineri - FULL BODY C": { color: '#457B9D', exercises: [
+        {name:"Incline DB Press",sets:"4×10-12",n:4,video:"https://www.youtube.com/watch?v=8iPEnn-ltC8"},
+        {name:"Pull-ups",sets:"4×8-10",n:4,video:"https://www.youtube.com/watch?v=eGo4IYlbE5g"},
+        {name:"Romanian DL",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=7j-2w4-P14I"},
+        {name:"Lateral Raises",sets:"3×12-15",n:3,video:"https://www.youtube.com/watch?v=3VcKaXpzqRo"},
+        {name:"Hammer Curl",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=zC3nLlEvin4"},
+        {name:"OH Triceps Ext",sets:"3×10-12",n:3,video:"https://www.youtube.com/watch?v=_gsUck-7M74"},
+        {name:"Calf Raises",sets:"3×15-20",n:3,video:"https://www.youtube.com/watch?v=gwLzBJYoWlI"}
+    ]}
+};
+
+const MEALS_T = [
+    {name:"Varianta #1",meals:[["07:00","3 ouă întregi scrambled + 1 felie pâine integrală + ½ avocado (50g)",450,"28P · 35C · 25F"],["10:00","200g iaurt grecesc 2% + 15g nuci + 1 linguriță miere",250,"20P · 22C · 10F"],["13:00","180g piept pui crud (gătit ~135g) + 150g orez basmati fiert + 150g legume sote",500,"42P · 45C · 12F"],["16:00","1 banană mare (120g) + 20g unt arahide + 1 felie pâine integrală",320,"10P · 38C · 15F"],["18:30","1 scoop whey (30g) + 1 banană medie (100g) + 200ml lapte 1.5%",300,"34P · 35C · 4F"],["20:30","150g somon crud (gătit ~115g) + 200g cartofi dulci + 100g broccoli",420,"32P · 35C · 16F"]]},
+    {name:"Varianta #2",meals:[["07:00","60g fulgi ovăz + 250ml lapte 1.5% + 1 banană feliată + 2 ouă fierte",470,"26P · 52C · 14F"],["10:00","1 măr mediu (150g) + 30g migdale",250,"6P · 20C · 16F"],["13:00","180g curcan tocat crud (gătit ~135g) + 150g paste integrale fierte + 15g parmezan",530,"44P · 48C · 14F"],["16:00","2 biscuiți orez + 20g unt arahide + ½ banană (60g)",280,"8P · 32C · 14F"],["18:30","1 scoop whey (30g) + 40g ovăz instant + 1 linguriță miere",280,"32P · 34C · 3F"],["20:30","180g cod crud (gătit ~140g) + salată mare (200g) + 1 felie pâine",380,"36P · 22C · 14F"]]},
+    {name:"Varianta #3",meals:[["07:00","Smoothie: 1 scoop whey (30g) + 1 banană + 100g fructe pădure + 200ml lapte",430,"36P · 42C · 10F"],["10:00","2 ouă fierte + 1 roșie medie + 5 măsline",220,"14P · 4C · 16F"],["13:00","180g vită slabă crud (gătit ~130g) + 120g quinoa fiartă + 50g spanac",520,"44P · 38C · 18F"],["16:00","1 tortilla integrală + 30g hummus + 60g pui gătit feliat",300,"16P · 30C · 12F"],["18:30","1 scoop whey (30g) + 1 banană medie + 15g unt arahide",320,"32P · 35C · 10F"],["20:30","150g ton conservă în apă (scurs) + ⅓ avocado (50g) + 80g porumb + lime",350,"34P · 15C · 16F"]]},
+];
+
+const MEALS_R = [
+    {name:"Varianta #1",meals:[["08:00","Omlet: 3 ouă întregi + 50g spanac + 30g brânză feta",380,"26P · 4C · 28F"],["11:00","1 scoop whey (30g) + apă + 1 măr mediu (150g)",180,"27P · 15C · 2F"],["13:30","180g piept pui crud (gătit ~135g) caesar fără crutoane + 15g parmezan",450,"42P · 8C · 26F"],["16:30","200g iaurt grecesc 2% + 20g semințe dovleac",260,"22P · 12C · 14F"],["19:30","200g păstrăv crud (gătit ~150g) + 150g sparanghel la cuptor",420,"40P · 6C · 24F"]]},
+    {name:"Varianta #2",meals:[["08:00","2 ouă întregi + 2 felii bacon curcan (40g) + ½ avocado (50g)",400,"26P · 6C · 30F"],["11:00","150g brânză cottage + ½ castravete feliat",150,"20P · 6C · 4F"],["13:30","150g curcan crud (gătit ~110g) + salată mare 200g + ⅓ avocado (50g)",480,"38P · 12C · 28F"],["16:30","1 scoop whey (30g) + 20g migdale",240,"30P · 4C · 12F"],["19:30","200g file porc slab crud (gătit ~150g) + 150g salată varză + 1 lg ulei",380,"42P · 10C · 16F"]]},
+    {name:"Varianta #3",meals:[["08:30","Clătite proteice: 1 scoop whey + 1 ou + 30g ovăz + 80g fructe pădure",380,"32P · 36C · 10F"],["11:00","100g hummus + 150g legume crude (morcov, ardei, castraveți)",220,"8P · 18C · 12F"],["14:00","1 tortilla integrală + 150g pui crud (gătit ~110g) + salată + 30g sos iaurt",450,"38P · 30C · 16F"],["17:00","200g iaurt grecesc 2% + 15g nuci pecan",250,"18P · 10C · 15F"],["20:00","150g macrou crud (gătit ~120g) + 200g salată roșii + 1 lg ulei măsline",400,"34P · 6C · 26F"]]},
+    {name:"Varianta #4",meals:[["09:00","Shakshuka: 3 ouă + 200g sos roșii + ardei + 1 felie pâine integrală",420,"24P · 22C · 24F"],["11:30","Smoothie: 1 scoop whey (30g) + 50g spanac + ½ banană (60g) + apă",180,"28P · 16C · 2F"],["14:00","180g piept pui crud (gătit ~135g) + 250g legume coapte (ardei, dovlecei)",450,"40P · 15C · 22F"],["17:00","30g brânză cheddar + 15g migdale + ½ castravete",220,"14P · 4C · 16F"],["20:00","Supă cremă: 200g pui crud (gătit ~150g) + morcov + țelină + 1 cartof mic",380,"38P · 18C · 14F"]]},
+];
+
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2000); }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-'+name).classList.add('active');
+    event.currentTarget.classList.add('active');
+    if(name==='dashboard') renderDashboard();
+    if(name==='progress') renderProgress();
+    if(name==='daily') renderDailyLog();
+    if(name==='training') renderTraining();
+    if(name==='meals') { initMealWeeks(); renderMealWeek(); }
+    if(name==='guide') renderGuide();
+    if(name==='settings') renderSettings();
+}
+</script>
+
+<script>
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  try {
+    console.log('renderDashboard called, CFG:', CFG.startWeight, CFG.target);
+    const d = getData();
+    const weights = d.weights || {};
+    const keys = Object.keys(weights).sort((a,b) => +a - +b);
+    const latest = keys.length ? weights[keys[keys.length-1]] : CFG.startWeight;
+    const lost = CFG.startWeight - latest;
+    const remain = latest - CFG.target;
+    const pct = (CFG.startWeight - CFG.target) > 0 ? Math.round((lost / (CFG.startWeight - CFG.target)) * 100) : 0;
+    
+    // Update hero
+    document.getElementById('hero-weeks').textContent = CFG.weeks;
+    document.getElementById('hero-target').textContent = `${CFG.startWeight} kg → ${CFG.target} kg`;
+    
+    document.getElementById('dash-weight').textContent = latest + ' kg';
+    document.getElementById('dash-lost').textContent = lost > 0 ? ('-' + lost.toFixed(1) + ' kg') : 'Start';
+    document.getElementById('dash-remain').textContent = remain.toFixed(1) + ' kg';
+    document.getElementById('dash-pct').textContent = Math.max(0, pct) + '% completat';
+    document.getElementById('dash-deficit').textContent = '~' + CFG.deficit;
+    document.getElementById('dash-weeks').textContent = CFG.weeks;
+    
+    // Milestones
+    const miles = d.milestones || {79:false,77:false,75:false,73:false,70:false};
+    let mhtml = '';
+    [79,77,75,73,70].forEach(kg => {
+        const done = miles[kg] || (latest <= kg);
+        mhtml += `<div class="milestone ${done?'done':''}">
+            <input type="checkbox" ${done?'checked':''} onchange="toggleMilestone(${kg})">
+            <span>${done?'✅':'⬜'} <b>${kg} kg</b> (-${CFG.startWeight-kg} kg)</span>
+        </div>`;
+    });
+    document.getElementById('milestones-list').innerHTML = mhtml;
+    
+    // Chart
+    let chart = '';
+    if(keys.length) {
+        const max = CFG.startWeight;
+        const min = CFG.target - 2;
+        keys.forEach(w => {
+            const v = weights[w];
+            const h = Math.max(5, ((v - min) / (max - min)) * 140);
+            const color = v <= CFG.target ? 'var(--green)' : 'var(--red)';
+            chart += `<div class="bar" style="height:${h}px;background:${color}"><div class="bar-label">S${w}</div></div>`;
+        });
+    } else {
+        chart = '<p style="color:var(--muted);text-align:center;padding:40px;">Adaugă greutate în Progress →</p>';
+    }
+    document.getElementById('weight-chart').innerHTML = chart;
+    
+    // Analytics section
+    try { renderAnalytics(d, keys, weights, latest); } catch(e) { console.error('Analytics:', e); }
+    try { renderSmartSuggestions(d, latest); } catch(e) { console.error('Smart:', e); }
+    try { renderXPBadges(d); } catch(e) { console.error('XP:', e); }
+    try { renderTomorrow(); } catch(e) { console.error('Tomorrow:', e); }
+  } catch(e) { console.error('Dashboard error:', e); }
+}
+
+function renderAnalytics(d, keys, weights, latest) {
+    const logs = d.dailyLog || {};
+    
+    // Streak: consecutive days with log entries
+    let streak = 0;
+    const today = new Date();
+    for(let i=0; i<100; i++) {
+        const checkDate = new Date(today);
+        checkDate.setDate(checkDate.getDate() - i);
+        // Check if any log exists for recent period
+        let found = false;
+        for(const key in logs) { if(logs[key].meals) { found = true; break; } }
+        if(found) streak++; else break;
+    }
+    // Simpler: count weeks with at least 5 log entries
+    let weekStreak = 0;
+    for(let w=CFG.weeks; w>=1; w--) {
+        let count = 0;
+        for(let day=0; day<7; day++) { if(logs[`${w}_${day}`]) count++; }
+        if(count >= 5) weekStreak++; else break;
+    }
+    
+    // Compliance: % of days logged vs total days passed
+    const totalLogs = Object.keys(logs).length;
+    const daysPassed = Math.max(1, Math.floor((Date.now() - new Date(2026,6,13)) / 86400000));
+    const compliance = Math.min(100, Math.round((totalLogs / Math.min(daysPassed, CFG.weeks*7)) * 100));
+    
+    // Prediction
+    let prediction = '-';
+    if(keys.length >= 2) {
+        const firstW = weights[keys[0]];
+        const lastW = weights[keys[keys.length-1]];
+        const weeksPassed = parseInt(keys[keys.length-1]) - parseInt(keys[0]);
+        if(weeksPassed > 0 && lastW < firstW) {
+            const ratePerWeek = (firstW - lastW) / weeksPassed;
+            const weeksToGo = (lastW - CFG.target) / ratePerWeek;
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + weeksToGo * 7);
+            prediction = `~${Math.ceil(weeksToGo)} săpt (${targetDate.toLocaleDateString('ro-RO', {day:'numeric',month:'short',year:'numeric'})})`;
+        }
+    }
+    
+    // Quotes
+    const quotes = [
+        "Disciplina este alegerea între ce vrei ACUM și ce vrei CEL MAI MULT.",
+        "Nu contează cât de încet mergi, atâta timp cât nu te oprești.",
+        "Corpul tău poate face aproape orice. Mintea ta trebuie convinsă.",
+        "Succesul e suma eforturilor mici, repetate zi de zi.",
+        "Nu te compara cu alții. Compară-te cu tine de acum 4 săptămâni.",
+        "80% consistență bate 100% perfecțiune o săptămână.",
+        "Durerea de azi e forța de mâine.",
+        "Fiecare antrenament te aduce mai aproape de versiunea ta ideală.",
+        "Nu ai nevoie de motivație. Ai nevoie de disciplină.",
+        "Cel mai greu pas e primul. Restul vine din inerție.",
+    ];
+    const quote = quotes[Math.floor(Math.random() * quotes.length)];
+    
+    let html = `<div class="quote">"${quote}"</div>`;
+    
+    // Streak
+    html += `<div class="card card-gold">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><h3>🔥 Streak</h3><div class="value">${weekStreak} săpt</div><div class="sub">consecutive cu 80%+ log</div></div>
+            <div class="streak-badge">🔥 ${weekStreak}</div>
+        </div>
+    </div>`;
+    
+    // Compliance
+    const compColor = compliance >= 80 ? 'var(--green)' : compliance >= 50 ? 'var(--gold)' : 'var(--red)';
+    html += `<div class="card card-green">
+        <h3>📊 Compliance</h3>
+        <div class="value" style="color:${compColor}">${compliance}%</div>
+        <div class="compliance-bar"><div class="compliance-fill" style="width:${compliance}%;background:${compColor}"></div></div>
+        <div class="sub">${totalLogs} zile logate</div>
+    </div>`;
+    
+    // Prediction
+    html += `<div class="card card-blue">
+        <h3>🔮 Predicție target</h3>
+        <div class="value" style="font-size:1.2em;">${prediction}</div>
+        <div class="sub">bazat pe ritmul actual</div>
+    </div>`;
+    
+    // Export button
+    html += `<div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-grey" style="flex:1;" onclick="exportData()">📥 Export Date (backup)</button>
+        <button class="btn btn-grey" style="flex:1;" onclick="document.getElementById('import-file').click()">📤 Import Date</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">`;
+    
+    document.getElementById('dash-analytics').innerHTML = html;
+}
+
+// ============================================================
+// SMART SUGGESTIONS
+// ============================================================
+function renderSmartSuggestions(d, latest) {
+    const logs = d.dailyLog || {};
+    const weights = d.weights || {};
+    const keys = Object.keys(weights).sort((a,b)=>+a-+b);
+    let html = '';
+    
+    // Check sleep
+    const recentSleeps = [];
+    for(let w=CFG.weeks; w>=Math.max(1,CFG.weeks-2); w--) {
+        for(let day=0; day<7; day++) {
+            const log = logs[`${w}_${day}`];
+            if(log && log.sleep) recentSleeps.push(log.sleep);
+        }
+    }
+    if(recentSleeps.length >= 3) {
+        const avgSleep = recentSleeps.reduce((a,b)=>a+b,0)/recentSleeps.length;
+        if(avgSleep < 6.5) {
+            html += `<div class="smart-alert bad">😴 <b>Somn insuficient!</b> Media: ${avgSleep.toFixed(1)}h. Somnul sub 7h încetinește recuperarea și pierderea de grăsime. Prioritizează 7-8h!</div>`;
+        } else if(avgSleep >= 7.5) {
+            html += `<div class="smart-alert good">😴 <b>Somn excelent!</b> Media: ${avgSleep.toFixed(1)}h. Continuă așa!</div>`;
+        }
+    }
+    
+    // Check energy
+    const recentEnergy = [];
+    for(const [key, log] of Object.entries(logs)) {
+        if(log.energy) recentEnergy.push(log.energy);
+    }
+    if(recentEnergy.length >= 5) {
+        const avgE = recentEnergy.slice(-7).reduce((a,b)=>a+b,0)/Math.min(7,recentEnergy.length);
+        if(avgE < 2.5) {
+            html += `<div class="smart-alert bad">⚡ <b>Energy scăzut!</b> Media: ${avgE.toFixed(1)}/5. Posibile cauze: prea puține calorii, somn insuficient, sau nevoie de deload.</div>`;
+        }
+    }
+    
+    // Check weight stagnation
+    if(keys.length >= 3) {
+        const last3 = keys.slice(-3).map(k => weights[k]);
+        const diff = Math.abs(last3[0] - last3[2]);
+        if(diff < 0.3) {
+            html += `<div class="smart-alert">⚠️ <b>Stagnare detectată!</b> Greutatea nu s-a schimbat în ultimele 3 săpt. Opțiuni: scade 100 kcal din zile rest, sau adaugă 20 min cardio de 2x/săpt.</div>`;
+        }
+    }
+    
+    // Check water
+    const recentWater = [];
+    for(const [key, log] of Object.entries(logs)) {
+        if(log.water) recentWater.push(log.water);
+    }
+    if(recentWater.length >= 3) {
+        const avgW = recentWater.slice(-7).reduce((a,b)=>a+b,0)/Math.min(7,recentWater.length);
+        if(avgW < 2) {
+            html += `<div class="smart-alert bad">💧 <b>Hidratare insuficientă!</b> Media: ${avgW.toFixed(1)}L. Target: minim 2.5L/zi.</div>`;
+        }
+    }
+    
+    // Auto-deload suggestion
+    if(recentEnergy.length >= 7) {
+        const lastWeekE = recentEnergy.slice(-7).reduce((a,b)=>a+b,0)/7;
+        if(lastWeekE < 2.5) {
+            html += `<div class="smart-alert">⚡ <b>Deload recomandat!</b> Energy-ul a fost scăzut consistent. Ia o săptămână cu 50% greutate.</div>`;
+        }
+    }
+    
+    if(!html) html = `<div class="smart-alert good">✅ <b>Totul arată bine!</b> Continuă pe drumul ăsta.</div>`;
+    
+    document.getElementById('dash-suggestions').innerHTML = html;
+}
+
+// ============================================================
+// XP & BADGES SYSTEM
+// ============================================================
+function calculateXP(d) {
+    let xp = 0;
+    const logs = d.dailyLog || {};
+    const tLog = d.trainingLog || {};
+    const weights = d.weights || {};
+    
+    // 10xp per daily log
+    xp += Object.keys(logs).length * 10;
+    // 50xp per gym session logged
+    xp += Object.values(logs).filter(l => l.gym === '1').length * 50;
+    // 5xp per exercise weight logged
+    xp += Object.keys(tLog).length * 5;
+    // 30xp per weekly weigh-in
+    xp += Object.keys(weights).length * 30;
+    // 100xp per kg lost
+    const lost = CFG.startWeight - (Object.values(weights).length ? Math.min(...Object.values(weights).map(Number)) : CFG.startWeight);
+    xp += Math.max(0, Math.floor(lost)) * 100;
+    
+    return xp;
+}
+
+function getLevel(xp) {
+    // Levels: 0-99=1, 100-299=2, 300-599=3, 600-999=4, 1000-1499=5, etc.
+    const levels = [0,100,300,600,1000,1500,2200,3000,4000,5500,7500,10000];
+    let lvl = 1;
+    for(let i=0; i<levels.length; i++) {
+        if(xp >= levels[i]) lvl = i+1;
+    }
+    const nextLvl = levels[Math.min(lvl, levels.length-1)] || xp+500;
+    const prevLvl = levels[Math.max(0,lvl-2)] || 0;
+    const progress = ((xp - prevLvl) / (nextLvl - prevLvl)) * 100;
+    return { level: lvl, xp, nextXp: nextLvl, progress: Math.min(100, progress) };
+}
+
+function getBadges(d) {
+    const logs = d.dailyLog || {};
+    const tLog = d.trainingLog || {};
+    const weights = d.weights || {};
+    const gymCount = Object.values(logs).filter(l => l.gym === '1').length;
+    const totalLogs = Object.keys(logs).length;
+    const kgLost = CFG.startWeight - (Object.values(weights).length ? Math.min(...Object.values(weights).map(Number)) : CFG.startWeight);
+    
+    const all = [
+        { id:'first_gym', name:'🏋️ Prima sesiune', desc:'Primul antrenament logat', earned: gymCount >= 1 },
+        { id:'gym_10', name:'💪 10 sesiuni', desc:'10 antrenamente completate', earned: gymCount >= 10 },
+        { id:'gym_25', name:'🔥 25 sesiuni', desc:'25 antrenamente!', earned: gymCount >= 25 },
+        { id:'gym_50', name:'⚡ 50 sesiuni', desc:'Mașină de antrenament!', earned: gymCount >= 50 },
+        { id:'log_7', name:'📋 Prima săptămână', desc:'7 zile logate', earned: totalLogs >= 7 },
+        { id:'log_30', name:'📊 30 zile', desc:'O lună de tracking', earned: totalLogs >= 30 },
+        { id:'log_60', name:'🗓️ 60 zile', desc:'2 luni consecvent', earned: totalLogs >= 60 },
+        { id:'log_100', name:'💯 100 zile', desc:'Disciplină de fier!', earned: totalLogs >= 100 },
+        { id:'kg_1', name:'⚖️ -1 kg', desc:'Primul kg pierdut', earned: kgLost >= 1 },
+        { id:'kg_3', name:'⚖️ -3 kg', desc:'3 kg mai ușor', earned: kgLost >= 3 },
+        { id:'kg_5', name:'🎯 -5 kg', desc:'Jumătate de drum!', earned: kgLost >= 5 },
+        { id:'kg_10', name:'🏆 -10 kg', desc:'Transformare completă!', earned: kgLost >= 10 },
+        { id:'pr_any', name:'🏆 Primul PR', desc:'Primul Personal Record', earned: Object.keys(tLog).length > 20 },
+        { id:'water', name:'💧 Hidratat', desc:'7 zile consecutive ≥3L', earned: Object.values(logs).filter(l=>l.water>=3).length >= 7 },
+        { id:'sleep', name:'😴 Bine odihnit', desc:'7 zile consecutive ≥7h', earned: Object.values(logs).filter(l=>l.sleep>=7).length >= 7 },
+    ];
+    return all;
+}
+
+function renderXPBadges(d) {
+    const xp = calculateXP(d);
+    const lvl = getLevel(xp);
+    const badges = getBadges(d);
+    const earnedCount = badges.filter(b=>b.earned).length;
+    
+    const levelNames = ['','Începător','Dedicat','Consistent','Avansat','Warrior','Elite','Legend','Iron','Diamond','Titan','Immortal'];
+    const levelName = levelNames[Math.min(lvl.level, levelNames.length-1)] || 'Master';
+    
+    let html = `<div class="card card-purple">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h3>Level ${lvl.level} — ${levelName}</h3>
+                <div class="value" style="color:var(--purple)">${xp} XP</div>
+            </div>
+            <div style="font-size:2em;">${['🌱','💪','🔥','⚡','🏋️','🥇','🏆','💎','👑','🌟','⭐'][Math.min(lvl.level-1,10)]}</div>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" style="width:${lvl.progress}%"></div></div>
+        <div class="xp-label">${xp} / ${lvl.nextXp} XP (next level)</div>
+    </div>`;
+    
+    html += `<div class="card"><h3>🏅 Badges (${earnedCount}/${badges.length})</h3><div style="margin-top:8px;">`;
+    badges.forEach(b => {
+        html += `<span class="badge ${b.earned?'earned':'locked'}" title="${b.desc}">${b.name}</span>`;
+    });
+    html += '</div></div>';
+    
+    // XP breakdown
+    html += `<div class="card" style="border-left-color:var(--muted);"><h3>📊 Cum câștigi XP:</h3>
+        <div style="font-size:0.8em;color:var(--muted);line-height:1.6;">
+        Daily Log = 10 XP · Gym session = 50 XP · Exercițiu logat = 5 XP<br>
+        Cântărire = 30 XP · Per kg pierdut = 100 XP
+        </div></div>`;
+    
+    document.getElementById('dash-xp').innerHTML = html;
+}
+
+// ============================================================
+// TOMORROW PREVIEW
+// ============================================================
+function renderTomorrow() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dayIdx = (tomorrow.getDay() + 6) % 7; // Convert Sun=0 to Mon=0
+    const dayNames = ['Luni','Marți','Miercuri','Joi','Vineri','Sâmbătă','Duminică'];
+    const isTraining = [0,2,4].includes(dayIdx);
+    
+    let html = `<div class="preview-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <b>${dayNames[dayIdx]}</b>
+            <span style="color:${isTraining?'var(--red)':'var(--blue)'};font-weight:700;">${isTraining?'🏋️ Training Day':'🛋️ Rest Day'}</span>
+        </div>`;
+    
+    if(isTraining) {
+        const dayKey = dayIdx === 0 ? 'Luni' : dayIdx === 2 ? 'Miercuri' : 'Vineri';
+        for(const [name, data] of Object.entries(TRAINING)) {
+            if(name.startsWith(dayKey)) {
+                html += `<div style="font-size:0.85em;color:var(--muted);">`;
+                data.exercises.slice(0,4).forEach(ex => {
+                    html += `→ ${ex.name} (${ex.sets})<br>`;
+                });
+                html += `+ ${data.exercises.length-4} mai multe...</div>`;
+                break;
+            }
+        }
+        html += `<div style="margin-top:8px;font-size:0.85em;color:var(--gold);">🍗 Calorii: ${CFG.calT} kcal</div>`;
+    } else {
+        html += `<div style="font-size:0.85em;color:var(--muted);">
+            → Cardio ușor (30 min plimbare)<br>
+            → Stretching / Foam rolling<br>
+            → Focus pe recuperare + somn
+        </div>`;
+        html += `<div style="margin-top:8px;font-size:0.85em;color:var(--gold);">🥗 Calorii: ${CFG.calR} kcal</div>`;
+    }
+    
+    html += '</div>';
+    document.getElementById('dash-tomorrow').innerHTML = html;
+}
+
+function toggleMilestone(kg) {
+    const d = getData();
+    if(!d.milestones) d.milestones = {};
+    d.milestones[kg] = !d.milestones[kg];
+    setData(d);
+    renderDashboard();
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function renderProgress() {
+    const sel = document.getElementById('prog-week');
+    sel.innerHTML = '';
+    for(let i=1; i<=CFG.weeks; i++) sel.innerHTML += `<option value="${i}">Săptămâna ${i}</option>`;
+    
+    // Animate progress loading bar
+    const d = getData();
+    const weights = d.weights || {};
+    const keys = Object.keys(weights).sort((a,b)=>+a-+b);
+    if(keys.length) {
+        const latest = weights[keys[keys.length-1]];
+        const pct = Math.max(0, Math.round(((CFG.startWeight - latest) / (CFG.startWeight - CFG.target)) * 100));
+        setTimeout(() => {
+            const bar = document.getElementById('progress-loading-bar');
+            const txt = document.getElementById('progress-loading-text');
+            if(bar) bar.style.width = pct + '%';
+            if(txt) txt.textContent = pct + '% completat';
+        }, 300);
+    }
+    
+    let html = '';
+    let prev = CFG.startWeight;
+    Object.keys(weights).sort((a,b)=>+a-+b).forEach(w => {
+        const v = weights[w];
+        const diff = v - prev;
+        const total = CFG.startWeight - v;
+        const remain = v - CFG.target;
+        const status = v <= CFG.target ? '🎯' : (diff < 0 ? '✅' : '⚠️');
+        const diffColor = diff < 0 ? 'var(--green)' : 'var(--red)';
+        html += `<div class="card" style="border-left-color:${diff<=0?'var(--green)':'var(--red)'}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><b>S${w}</b> — <span style="color:var(--gold);font-weight:700;">${v} kg</span></div>
+                <div>${status}</div>
+            </div>
+            <div style="color:var(--muted);font-size:0.8em;margin-top:4px;">
+                <span style="color:${diffColor}">${diff>0?'+':''}${diff.toFixed(1)} kg/săpt</span> · 
+                Total: -${total.toFixed(1)} kg · Rămas: ${remain.toFixed(1)} kg
+            </div>
+        </div>`;
+        prev = v;
+    });
+    document.getElementById('progress-table').innerHTML = html || '<p style="color:var(--muted);padding:20px;">Nicio intrare încă.</p>';
+}
+
+function saveWeight() {
+    const w = document.getElementById('prog-week').value;
+    const kg = parseFloat(document.getElementById('prog-weight').value);
+    const waist = parseFloat(document.getElementById('prog-waist').value);
+    if(!kg || kg < 40) { toast('⚠️ Introdu o greutate validă'); return; }
+    const d = getData();
+    if(!d.weights) d.weights = {};
+    if(!d.waist) d.waist = {};
+    d.weights[w] = kg;
+    if(waist) d.waist[w] = waist;
+    setData(d);
+    toast(`✅ S${w}: ${kg} kg salvat!`);
+    renderProgress();
+    renderDashboard();
+}
+
+function deleteWeight() {
+    const w = document.getElementById('prog-week').value;
+    const d = getData();
+    if(d.weights) delete d.weights[w];
+    if(d.waist) delete d.waist[w];
+    setData(d);
+    toast(`🗑️ S${w} ștearsă`);
+    renderProgress();
+    renderDashboard();
+}
+</script>
+
+<script>
+// ============================================================
+// DAILY LOG
+// ============================================================
+function renderDailyLog() {
+    const sel = document.getElementById('log-week');
+    sel.innerHTML = '';
+    for(let i=1; i<=CFG.weeks; i++) sel.innerHTML += `<option value="${i}">Săpt ${i}</option>`;
+    updateLogType();
+    renderWeeklySummary();
+}
+
+function updateLogType() {
+    const day = +document.getElementById('log-day').value;
+    const el = document.getElementById('log-type');
+    if([0,2,4].includes(day)) { el.textContent = '🔴 Training'; el.style.background = 'var(--red)'; }
+    else { el.textContent = '🔵 Rest'; el.style.background = 'var(--blue)'; }
+    loadDailyLog();
+}
+
+function loadDailyLog() {
+    const wk = document.getElementById('log-week').value;
+    const day = document.getElementById('log-day').value;
+    const d = getData();
+    const log = (d.dailyLog || {})[`${wk}_${day}`] || {};
+    document.getElementById('log-meals').value = log.meals || '✓';
+    document.getElementById('log-water').value = log.water || '';
+    document.getElementById('log-sleep').value = log.sleep || '';
+    document.getElementById('log-energy').value = log.energy || '3';
+    document.getElementById('log-gym').value = log.gym || '0';
+    document.getElementById('log-cardio').value = log.cardio || '0';
+    document.getElementById('log-notes').value = log.notes || '';
+}
+
+function saveDailyLog() {
+    const wk = document.getElementById('log-week').value;
+    const day = document.getElementById('log-day').value;
+    const d = getData();
+    if(!d.dailyLog) d.dailyLog = {};
+    d.dailyLog[`${wk}_${day}`] = {
+        meals: document.getElementById('log-meals').value,
+        water: parseFloat(document.getElementById('log-water').value) || 0,
+        sleep: parseFloat(document.getElementById('log-sleep').value) || 0,
+        energy: +document.getElementById('log-energy').value,
+        gym: document.getElementById('log-gym').value,
+        cardio: document.getElementById('log-cardio').value,
+        notes: document.getElementById('log-notes').value,
+    };
+    setData(d);
+    toast('✅ Log salvat!');
+    renderWeeklySummary();
+}
+
+function deleteDailyLog() {
+    const wk = document.getElementById('log-week').value;
+    const day = document.getElementById('log-day').value;
+    const d = getData();
+    if(d.dailyLog) delete d.dailyLog[`${wk}_${day}`];
+    setData(d);
+    toast('🗑️ Log șters');
+    loadDailyLog();
+    renderWeeklySummary();
+}
+
+function renderWeeklySummary() {
+    const wk = document.getElementById('log-week').value;
+    const d = getData();
+    const logs = d.dailyLog || {};
+    let waters=[], sleeps=[], energies=[], gyms=0;
+    for(let i=0; i<7; i++) {
+        const log = logs[`${wk}_${i}`];
+        if(log) {
+            if(log.water) waters.push(log.water);
+            if(log.sleep) sleeps.push(log.sleep);
+            if(log.energy) energies.push(log.energy);
+            if(log.gym==='1') gyms++;
+        }
+    }
+    const avgW = waters.length ? (waters.reduce((a,b)=>a+b,0)/waters.length).toFixed(1) : '-';
+    const avgS = sleeps.length ? (sleeps.reduce((a,b)=>a+b,0)/sleeps.length).toFixed(1) : '-';
+    const avgE = energies.length ? (energies.reduce((a,b)=>a+b,0)/energies.length).toFixed(1) : '-';
+    
+    document.getElementById('weekly-summary').innerHTML = `
+        <div class="metrics">
+            <div class="card card-blue"><h3>💧 Apă</h3><div class="value">${avgW} L</div></div>
+            <div class="card card-purple"><h3>😴 Somn</h3><div class="value">${avgS} h</div></div>
+            <div class="card card-gold"><h3>⚡ Energy</h3><div class="value">${avgE}/5</div></div>
+            <div class="card card-green"><h3>🏋️ Gym</h3><div class="value">${gyms}/3</div></div>
+        </div>`;
+}
+
+// ============================================================
+// TRAINING
+// ============================================================
+function renderTraining() {
+    const sel = document.getElementById('train-week');
+    sel.innerHTML = '';
+    for(let i=1; i<=CFG.weeks; i++) sel.innerHTML += `<option value="${i}">Săpt ${i}${[4,8,12].includes(i)?' ⚡DELOAD':''}</option>`;
+    buildTraining();
+}
+
+function buildTraining() {
+    const wk = document.getElementById('train-week').value;
+    const isDeload = [4,8,12].includes(+wk);
+    const d = getData();
+    let html = '';
+    
+    if(isDeload) html += '<div class="card card-purple"><b>⚡ DELOAD WEEK</b> — 50% greutate, focus formă perfectă</div>';
+    
+    // Warm-up checklist
+    html += `<div class="card card-gold"><h3 style="color:var(--gold)">🔥 Warm-up Checklist</h3>
+        <div style="font-size:0.9em;line-height:2;">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" style="width:18px;height:18px;accent-color:var(--green)"> 5 min cardio ușor (bicicletă/bandă)</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" style="width:18px;height:18px;accent-color:var(--green)"> Rotații umeri + band pull-aparts</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" style="width:18px;height:18px;accent-color:var(--green)"> Set progresiv 1: 40% × 10 reps</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" style="width:18px;height:18px;accent-color:var(--green)"> Set progresiv 2: 60% × 5 reps</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" style="width:18px;height:18px;accent-color:var(--green)"> Set progresiv 3: 80% × 3 reps</label>
+        </div></div>`;
+    
+    for(const [dayName, dayData] of Object.entries(TRAINING)) {
+        html += `<div class="section-header" style="background:${dayData.color}">${dayName}</div>`;
+        
+        dayData.exercises.forEach(ex => {
+            const baseKey = `${wk}_${dayName.substring(0,2)}_${ex.name}`;
+            const timerId = baseKey.replace(/[^a-zA-Z0-9]/g, '_');
+            const pr = getPR(ex.name);
+            const prHtml = pr > 0 ? `<span class="pr-badge">🏆 PR: ${pr}kg</span>` : '';
+            html += `<div class="exercise">
+                <div class="name">${ex.name} — <span style="color:var(--green)">${ex.sets}</span>
+                    ${prHtml}
+                    <a href="${ex.video}" target="_blank" style="margin-left:10px;text-decoration:none;background:var(--red);color:white;padding:3px 8px;border-radius:5px;font-size:0.75em;">▶ Video</a>
+                </div>
+                <div class="sets-row">`;
+            
+            for(let s=1; s<=ex.n; s++) {
+                const key = `${baseKey}_s${s}`;
+                const val = (d.trainingLog || {})[key] || '';
+                html += `<div><input class="set-input" type="number" step="2.5" placeholder="kg" id="t_${key}" value="${val}"><div class="set-label">Set ${s} (kg)</div></div>`;
+            }
+            
+            html += `<div style="display:flex;flex-direction:column;gap:4px;margin-left:8px;">
+                <button class="btn-small btn-red" onclick="saveExercise('${baseKey}',${ex.n})">💾</button>
+                <button class="btn-small btn-grey" onclick="deleteExercise('${baseKey}',${ex.n})">🗑️</button>
+            </div>`;
+            html += '</div>';
+            
+            // Timer per exercise
+            html += `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grey);">
+                <span id="timer_${timerId}" style="font-family:monospace;font-size:1.3em;font-weight:700;color:var(--gold);min-width:50px;">0:00</span>
+                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',60)" style="padding:5px 8px;font-size:0.75em;">1:00</button>
+                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',90)" style="padding:5px 8px;font-size:0.75em;">1:30</button>
+                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',120)" style="padding:5px 8px;font-size:0.75em;">2:00</button>
+                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',180)" style="padding:5px 8px;font-size:0.75em;">3:00</button>
+                <button class="btn-small btn-grey" onclick="stopExTimer('${timerId}')" style="padding:5px 8px;font-size:0.75em;">⏹️</button>
+            </div>`;
+            
+            html += '</div>';
+        });
+    }
+    document.getElementById('training-content').innerHTML = html;
+}
+
+function saveExercise(baseKey, n) {
+    const d = getData();
+    if(!d.trainingLog) d.trainingLog = {};
+    let maxVal = 0;
+    for(let s=1; s<=n; s++) {
+        const val = parseFloat(document.getElementById(`t_${baseKey}_s${s}`).value);
+        if(val > 0) { d.trainingLog[`${baseKey}_s${s}`] = val; maxVal = Math.max(maxVal, val); }
+    }
+    setData(d);
+    
+    // Check PR
+    const exName = baseKey.split('_').slice(2).join('_');
+    if(maxVal > 0) checkPR(exName, maxVal);
+    
+    toast('✅ Salvat!');
+    // Auto-start timer after saving a set
+    startTimer(120);
+}
+
+function deleteExercise(baseKey, n) {
+    const d = getData();
+    if(!d.trainingLog) return;
+    for(let s=1; s<=n; s++) delete d.trainingLog[`${baseKey}_s${s}`];
+    setData(d);
+    toast('🗑️ Șters!');
+    buildTraining();
+}
+</script>
+
+<script>
+// ============================================================
+// MEALS - WEEKLY SYSTEM
+// ============================================================
+const DAYS_WEEK = ["Luni","Marți","Miercuri","Joi","Vineri","Sâmbătă","Duminică"];
+const TRAINING_DAYS = [0, 2, 4]; // Luni, Miercuri, Vineri
+
+// Generate a meal plan for a specific week (rotation based)
+function getMealForWeek(weekNum) {
+    const plan = [];
+    const tRotation = weekNum % MEALS_T.length;
+    const rRotation = weekNum % MEALS_R.length;
+    
+    // Calculate scaling factor based on user's calories vs default
+    const tScale = CFG.calT / 2100;  // default was 2100
+    const rScale = CFG.calR / 1750;  // default was 1750
+    
+    for(let d=0; d<7; d++) {
+        const isTraining = TRAINING_DAYS.includes(d);
+        if(isTraining) {
+            const tIdx = (tRotation + Math.floor(d/2)) % MEALS_T.length;
+            const scaledMeals = MEALS_T[tIdx].meals.map(([time, desc, kcal, macros]) => {
+                const newKcal = Math.round(kcal * tScale / 10) * 10;
+                const newDesc = scalePortion(desc, tScale);
+                const newMacros = scaleMacros(macros, tScale);
+                return [time, newDesc, newKcal, newMacros];
+            });
+            plan.push({ day: DAYS_WEEK[d], type: 'training', meals: scaledMeals, cal: CFG.calT });
+        } else {
+            const rIdx = (rRotation + d) % MEALS_R.length;
+            const scaledMeals = MEALS_R[rIdx].meals.map(([time, desc, kcal, macros]) => {
+                const newKcal = Math.round(kcal * rScale / 10) * 10;
+                const newDesc = scalePortion(desc, rScale);
+                const newMacros = scaleMacros(macros, rScale);
+                return [time, newDesc, newKcal, newMacros];
+            });
+            plan.push({ day: DAYS_WEEK[d], type: 'rest', meals: scaledMeals, cal: CFG.calR });
+        }
+    }
+    return plan;
+}
+
+// Scale portions in description based on calorie factor
+function scalePortion(desc, factor) {
+    if(Math.abs(factor - 1) < 0.05) return desc; // no change needed
+    // Find numbers followed by 'g' or 'ml' and scale them
+    return desc.replace(/(\d+)(g|ml)/g, (match, num, unit) => {
+        const scaled = Math.round(parseInt(num) * factor / 5) * 5; // round to nearest 5
+        return scaled + unit;
+    });
+}
+
+// Scale macros string (e.g. "42P · 45C · 12F")
+function scaleMacros(macros, factor) {
+    return macros.replace(/(\d+)(P|C|F)/g, (match, num, letter) => {
+        return Math.round(parseInt(num) * factor) + letter;
+    });
+}
+
+let currentMealView = 'all';
+
+function renderMealWeek() {
+    const wk = +document.getElementById('meal-week').value;
+    const isDeload = [4,8,12].includes(wk);
+    const goalNames = {cut:'Slăbire', recomp:'Recompoziție', maintain:'Mentenanță', bulk:'Bulk'};
+    document.getElementById('meal-week-info').innerHTML = isDeload 
+        ? '⚡ <b>DELOAD WEEK</b> — Meniuri identice, antrenament 50% greutate'
+        : `${goalNames[CFG.goal]||'Recompoziție'} · Training: <b>${CFG.calT} kcal</b> · Rest: <b>${CFG.calR} kcal</b> · Proteine: <b>${CFG.protein}g</b>/zi`;
+    showMealView(currentMealView);
+}
+
+function showMealView(view) {
+    currentMealView = view;
+    document.querySelectorAll('#page-meals .tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-'+view).classList.add('active');
+    
+    const wk = +document.getElementById('meal-week').value || 1;
+    const weekPlan = getMealForWeek(wk);
+    let html = '';
+    
+    const daysToShow = view === 'training' ? weekPlan.filter(d=>d.type==='training') 
+                     : view === 'rest' ? weekPlan.filter(d=>d.type==='rest') 
+                     : weekPlan;
+    
+    daysToShow.forEach(dayPlan => {
+        const color = dayPlan.type === 'training' ? 'var(--red)' : 'var(--blue)';
+        const icon = dayPlan.type === 'training' ? '🏋️' : '🛋️';
+        const total = dayPlan.meals.reduce((sum, m) => sum + m[2], 0);
+        const totalP = dayPlan.meals.reduce((sum, m) => sum + parseInt(m[3]), 0);
+        
+        html += `<div class="section-header" style="background:${color}">${icon} ${dayPlan.day} — ~${total} kcal | ${totalP}g P</div>`;
+        
+        dayPlan.meals.forEach(([time, desc, kcal, macros], mealIdx) => {
+            const checkKey = `meal_${wk}_${dayPlan.day}_${mealIdx}`;
+            const checked = (getData().mealChecks || {})[checkKey] ? 'checked' : '';
+            html += `<div class="meal">
+                <input type="checkbox" class="meal-check" ${checked} onchange="toggleMealCheck('${checkKey}')">
+                <div style="flex:1;${checked?'opacity:0.5;text-decoration:line-through;':''}">
+                    <div><span class="time">${time}</span> &nbsp; ${desc}</div>
+                    <div style="font-size:0.75em;color:var(--muted);margin-top:3px;">📊 ${macros} · ${kcal} kcal</div>
+                </div>
+                <span class="kcal">${kcal}</span>
+            </div>`;
+        });
+    });
+    
+    html += `<div class="card card-gold" style="margin-top:16px;">
+        <h3 style="color:var(--gold);font-size:0.95em;">⚖️ Cum cântărești?</h3>
+        <div style="font-size:0.85em;color:var(--white);line-height:1.5;">
+            → Carnea se cântărește <b>CRUDĂ</b> (înainte de gătit)<br>
+            → La gătit pierde 20-30% din greutate (apa se evaporă)<br>
+            → 180g crud ≈ 130-140g gătit<br>
+            → Orezul/pastele se cântăresc <b>FIERTE</b> (gramajul din plan e deja fiert)<br>
+            → Legumele: crude sau gătite, diferența e minimă
+        </div>
+    </div>`;
+    
+    document.getElementById('meals-content').innerHTML = html;
+}
+
+function initMealWeeks() {
+    const sel = document.getElementById('meal-week');
+    sel.innerHTML = '';
+    for(let i=1; i<=CFG.weeks; i++) {
+        const deload = [4,8,12].includes(i) ? ' ⚡DELOAD' : '';
+        sel.innerHTML += `<option value="${i}">Săptămâna ${i}${deload}</option>`;
+    }
+}
+
+// ============================================================
+// GUIDE
+// ============================================================
+function renderGuide() {
+    const guides = [
+        {title:"🏋️ ANTRENAMENT", color:"var(--red)", items:[
+            "Full Body 3×/săpt = frecvență optimă",
+            "Progressive overload: +2.5kg când faci TOATE reps",
+            "Deload S4/S8/S12: 50% greutate",
+            "Rest: 2-3 min compound, 60-90s izolare",
+            "Warm-up: 5 min cardio + seturi progresive",
+        ]},
+        {title:"🍗 NUTRIȚIE", color:"var(--gold)", items:[
+            "Training: 2100 kcal | Rest: 1750 kcal",
+            "Proteine: 160g/zi CONSTANT",
+            "Meal prep duminică = săptămâna câștigată",
+            "2.5-3L apă/zi",
+            "1 cheat MEAL/săpt OK. Nu compensa.",
+        ]},
+        {title:"😴 RECUPERARE", color:"var(--blue)", items:[
+            "7-9 ore somn (non-negociabil!)",
+            "Cardio ușor zile rest: 30 min plimbare",
+            "Stretching 5-10 min post-workout",
+            "Creatină 5g/zi (opțional)",
+        ]},
+        {title:"🔧 AJUSTĂRI", color:"var(--green)", items:[
+            "Stagnezi 2-3 săpt → -100 kcal zile rest",
+            "Prea obosit → +100 kcal training days",
+            "Pierzi >1kg/săpt → crește 150 kcal",
+            "După 20 săpt → diet break 2 săpt la TDEE",
+        ]},
+        {title:"🍔 DINING OUT", color:"var(--orange)", items:[
+            "McDonald's: McChicken fără sos + salată (~350 kcal)",
+            "KFC: 2-3 Strips Grilled (~400 kcal)",
+            "Shaorma: Farfurie carne + salată (~450 kcal)",
+            "Restaurant: proteină + legume, sos separat",
+        ]},
+        {title:"🛒 CUMPĂRĂTURI", color:"var(--purple)", items:[
+            "🥩 Pui 1kg, Curcan 500g, Vită 400g, Somon, Ouă×20",
+            "🥛 Iaurt grec 1kg, Lapte 2L, Cottage, Feta",
+            "🥦 Broccoli, Spanac, Roșii, Banane, Avocado",
+            "🌾 Orez, Paste, Ovăz, Pâine integrală, Quinoa",
+            "🥜 Ulei măsline, Unt arahide, Migdale, Nuci",
+        ]},
+    ];
+    
+    let html = '';
+    guides.forEach(g => {
+        html += `<div class="card" style="border-left-color:${g.color}"><h3 style="color:${g.color};font-size:1em;">${g.title}</h3>`;
+        g.items.forEach(item => { html += `<div style="padding:3px 0;color:var(--white);font-size:0.9em;">→ ${item}</div>`; });
+        html += '</div>';
+    });
+    document.getElementById('guide-content').innerHTML = html;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.getElementById('log-day').addEventListener('change', updateLogType);
+document.getElementById('log-week').addEventListener('change', () => { loadDailyLog(); renderWeeklySummary(); });
+document.getElementById('train-week').addEventListener('change', buildTraining);
+
+// Init selects
+function initSelects() {
+    ['log-week','train-week'].forEach(id => {
+        const sel = document.getElementById(id);
+        if(sel && !sel.children.length) {
+            for(let i=1; i<=CFG.weeks; i++) sel.innerHTML += `<option value="${i}">Săpt ${i}</option>`;
+        }
+    });
+}
+// ============================================================
+// MEAL CHECKBOX
+// ============================================================
+function toggleMealCheck(key) {
+    const d = getData();
+    if(!d.mealChecks) d.mealChecks = {};
+    d.mealChecks[key] = !d.mealChecks[key];
+    setData(d);
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData() {
+    const d = getData();
+    const blob = new Blob([JSON.stringify(d, null, 2)], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'iron-discipline-backup.json';
+    a.click(); URL.revokeObjectURL(url);
+    toast('📥 Backup descărcat!');
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if(confirm('⚠️ Importul va ÎNLOCUI toate datele actuale. Continui?')) {
+                setData(imported);
+                toast('📤 Date importate!');
+                setTimeout(() => location.reload(), 1000);
+            }
+        } catch(err) { toast('❌ Fișier invalid!'); }
+    };
+    reader.readAsText(file);
+}
+
+// ============================================================
+// PR TRACKER (Personal Records)
+// ============================================================
+function getPR(exerciseName) {
+    const d = getData();
+    const log = d.trainingLog || {};
+    let maxWeight = 0;
+    for(const [key, val] of Object.entries(log)) {
+        if(key.includes(exerciseName) && val > maxWeight) maxWeight = val;
+    }
+    return maxWeight;
+}
+
+function checkPR(exerciseName, newWeight) {
+    const currentPR = getPR(exerciseName);
+    if(newWeight > currentPR && currentPR > 0) {
+        toast(`🏆 NOU PR! ${exerciseName}: ${newWeight} kg (anterior: ${currentPR} kg)`);
+        if(navigator.vibrate) navigator.vibrate([100,50,100,50,300]);
+        return true;
+    }
+    return false;
+}
+
+// ============================================================
+// SESSION TIMER (total workout duration)
+// ============================================================
+let sessionStart = null;
+let sessionInterval = null;
+
+function startSession() {
+    sessionStart = Date.now();
+    updateSessionDisplay();
+    sessionInterval = setInterval(updateSessionDisplay, 1000);
+    document.getElementById('session-btn').textContent = '⏹️ Stop';
+    document.getElementById('session-btn').onclick = stopSession;
+}
+
+function stopSession() {
+    if(sessionInterval) clearInterval(sessionInterval);
+    sessionInterval = null;
+    const duration = sessionStart ? Math.floor((Date.now() - sessionStart)/1000) : 0;
+    const min = Math.floor(duration/60);
+    document.getElementById('session-display').textContent = `✅ ${min} min`;
+    document.getElementById('session-btn').textContent = '▶️ Start';
+    document.getElementById('session-btn').onclick = startSession;
+    sessionStart = null;
+    toast(`🏋️ Sesiune completă: ${min} minute!`);
+}
+
+function updateSessionDisplay() {
+    if(!sessionStart) return;
+    const elapsed = Math.floor((Date.now() - sessionStart)/1000);
+    const min = Math.floor(elapsed/60);
+    const sec = elapsed % 60;
+    document.getElementById('session-display').textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+}
+
+// ============================================================
+// RANDOM MEAL GENERATOR
+// ============================================================
+function randomMeal() {
+    const today = new Date().getDay();
+    const isTraining = [1,3,5].includes(today); // Mon, Wed, Fri
+    const meals = isTraining ? MEALS_T : MEALS_R;
+    const pick = meals[Math.floor(Math.random() * meals.length)];
+    const scale = isTraining ? CFG.calT/2100 : CFG.calR/1750;
+    
+    let html = `<div class="section-header" style="background:var(--${isTraining?'red':'blue'})">
+        🎲 Meniu Random — ${isTraining?'Training':'Rest'} Day (~${isTraining?CFG.calT:CFG.calR} kcal)
+    </div>`;
+    pick.meals.forEach(([time, desc, kcal, macros]) => {
+        const newKcal = Math.round(kcal * scale / 10) * 10;
+        html += `<div class="meal"><div style="flex:1;"><div><span class="time">${time}</span> &nbsp; ${scalePortion(desc,scale)}</div>
+            <div style="font-size:0.75em;color:var(--muted);margin-top:3px;">📊 ${scaleMacros(macros,scale)} · ${newKcal} kcal</div></div>
+            <span class="kcal">${newKcal}</span></div>`;
+    });
+    document.getElementById('random-meal-result').innerHTML = html;
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderSettings() {
+    const d = getData();
+    const s = d.settings || {};
+    document.getElementById('set-weight').value = s.weight || 81;
+    document.getElementById('set-target').value = s.target || 70;
+    document.getElementById('set-height').value = s.height || 175;
+    document.getElementById('set-age').value = s.age || 30;
+    document.getElementById('set-activity').value = s.activity || '1.375';
+    document.getElementById('set-goal').value = s.goal || 'recomp';
+    document.getElementById('set-rate').value = s.rate || '500';
+    updateCalculations();
+}
+
+function updateCalculations() {
+    const weight = parseFloat(document.getElementById('set-weight').value) || 81;
+    const target = parseFloat(document.getElementById('set-target').value) || 70;
+    const height = parseFloat(document.getElementById('set-height').value) || 175;
+    const age = parseFloat(document.getElementById('set-age').value) || 30;
+    const activity = parseFloat(document.getElementById('set-activity').value) || 1.375;
+    const goal = document.getElementById('set-goal').value;
+    const rate = parseInt(document.getElementById('set-rate').value) || 500;
+    
+    const bmr = Math.round(10 * weight + 6.25 * height - 5 * age - 5);
+    const tdee = Math.round(bmr * activity);
+    
+    let calT, calR, deficitInfo;
+    if(goal === 'bulk') {
+        calT = tdee + 200; calR = tdee + 100;
+        deficitInfo = `Surplus: +${Math.round((calT*3+calR*4)/7) - tdee} kcal/zi`;
+    } else if(goal === 'maintain') {
+        calT = tdee; calR = tdee;
+        deficitInfo = 'Mentenanță (0 deficit)';
+    } else {
+        calT = tdee - Math.round(rate * 0.6);
+        calR = tdee - Math.round(rate * 1.2);
+        const avgDef = tdee - Math.round((calT*3+calR*4)/7);
+        deficitInfo = `Deficit mediu: ~${avgDef} kcal/zi → ~${(avgDef*7/7700).toFixed(1)} kg/săpt`;
+    }
+    
+    const weeks = goal === 'bulk' ? 16 : goal === 'maintain' ? 12 : Math.max(8, Math.ceil((weight-target)/0.5));
+    const protein = Math.round(weight * 2);
+    
+    const goalNames = {cut:'Slăbire', recomp:'Recompoziție', maintain:'Mentenanță', bulk:'Bulk'};
+    
+    document.getElementById('set-calculations').innerHTML = `
+        <b>BMR:</b> ${bmr} kcal<br>
+        <b>TDEE:</b> ${tdee} kcal<br>
+        <b>Obiectiv:</b> ${goalNames[goal]} (${weight}→${target} kg)<br>
+        <b>Calorii Training:</b> <span style="color:var(--gold)">${calT} kcal</span><br>
+        <b>Calorii Rest:</b> <span style="color:var(--gold)">${calR} kcal</span><br>
+        <b>${deficitInfo}</b><br>
+        <b>Proteine:</b> ${protein}g/zi<br>
+        <b>Durată estimată:</b> ~${weeks} săptămâni<br>
+    `;
+}
+
+function saveSettings() {
+    const d = getData();
+    d.settings = {
+        weight: parseFloat(document.getElementById('set-weight').value),
+        target: parseFloat(document.getElementById('set-target').value),
+        height: parseFloat(document.getElementById('set-height').value),
+        age: parseInt(document.getElementById('set-age').value),
+        activity: parseFloat(document.getElementById('set-activity').value),
+        goal: document.getElementById('set-goal').value,
+        rate: parseInt(document.getElementById('set-rate').value),
+    };
+    setData(d);
+    toast('✅ Setări salvate! Reîncarcă pagina pentru recalculare.');
+    setTimeout(() => location.reload(), 1500);
+}
+
+function resetAllData() {
+    if(confirm('⚠️ Ești sigur? Toate datele (greutăți, log-uri, training) vor fi șterse!')) {
+        localStorage.removeItem('ironDiscipline');
+        toast('🗑️ Date resetate!');
+        setTimeout(() => location.reload(), 1000);
+    }
+}
+
+// Add event listeners for live calculation
+['set-weight','set-target','set-height','set-age','set-activity','set-goal','set-rate'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('change', updateCalculations);
+});
+
+// ============================================================
+// REST TIMER (per exercise)
+// ============================================================
+let activeTimers = {};
+
+function startExTimer(id, seconds) {
+    stopExTimer(id);
+    activeTimers[id] = { remaining: seconds, total: seconds };
+    
+    const el = document.getElementById('timer_' + id);
+    el.style.color = 'var(--gold)';
+    
+    activeTimers[id].interval = setInterval(() => {
+        activeTimers[id].remaining--;
+        const r = activeTimers[id].remaining;
+        const min = Math.floor(r / 60);
+        const sec = r % 60;
+        el.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+        
+        if(r <= 5 && r > 0) el.style.color = 'var(--red)';
+        
+        if(r <= 0) {
+            stopExTimer(id);
+            el.textContent = '✅ GO!';
+            el.style.color = 'var(--green)';
+            if(navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.frequency.value = 880; gain.gain.value = 0.3;
+                osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 500);
+            } catch(e) {}
+        }
+    }, 1000);
+}
+
+function stopExTimer(id) {
+    if(activeTimers[id] && activeTimers[id].interval) {
+        clearInterval(activeTimers[id].interval);
+    }
+    delete activeTimers[id];
+    const el = document.getElementById('timer_' + id);
+    if(el) { el.textContent = '0:00'; el.style.color = 'var(--gold)'; }
+}
+
+// Also update global timer to still work from sticky bar
+let timerInterval = null;
+let timerRemaining = 0;
+let timerTotal = 0;
+
+function startTimer(seconds) {
+    stopTimer();
+    timerTotal = seconds;
+    timerRemaining = seconds;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timerRemaining--;
+        updateTimerDisplay();
+        if(timerRemaining <= 0) { stopTimer(); timerDone(); }
+    }, 1000);
+    document.getElementById('timer-display').style.color = 'var(--gold)';
+}
+
+function stopTimer() {
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = null; timerRemaining = 0;
+    updateTimerDisplay();
+    document.getElementById('timer-progress').style.width = '0%';
+}
+
+function updateTimerDisplay() {
+    const min = Math.floor(timerRemaining / 60);
+    const sec = timerRemaining % 60;
+    document.getElementById('timer-display').textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+    if(timerTotal > 0) document.getElementById('timer-progress').style.width = ((timerTotal-timerRemaining)/timerTotal*100)+'%';
+    if(timerRemaining <= 5 && timerRemaining > 0) document.getElementById('timer-display').style.color = 'var(--red)';
+}
+
+function timerDone() {
+    document.getElementById('timer-display').textContent = '✅ GO!';
+    document.getElementById('timer-display').style.color = 'var(--green)';
+    document.getElementById('timer-progress').style.width = '100%';
+    document.getElementById('timer-progress').style.background = 'var(--green)';
+    if(navigator.vibrate) navigator.vibrate([200,100,200,100,200]);
+    try { const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator();const g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=0.3;o.start();setTimeout(()=>{o.stop();ctx.close();},500); } catch(e){}
+    setTimeout(()=>{document.getElementById('timer-progress').style.background='var(--gold)';},3000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+console.log('CFG loaded:', CFG);
+initSelects();
+initMealWeeks();
+renderDashboard();
+
+// Register Service Worker for PWA
+if('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
