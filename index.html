@@ -1142,13 +1142,13 @@ function buildTraining() {
             html += '</div>';
             
             // Timer per exercise
-            html += `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grey);">
+            html += `<div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--grey);">
                 <span id="timer_${timerId}" style="font-family:monospace;font-size:1.3em;font-weight:700;color:var(--gold);min-width:50px;">0:00</span>
-                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',60)" style="padding:5px 8px;font-size:0.75em;">1:00</button>
-                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',90)" style="padding:5px 8px;font-size:0.75em;">1:30</button>
-                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',120)" style="padding:5px 8px;font-size:0.75em;">2:00</button>
-                <button class="btn-small btn-red" onclick="startExTimer('${timerId}',180)" style="padding:5px 8px;font-size:0.75em;">3:00</button>
-                <button class="btn-small btn-grey" onclick="stopExTimer('${timerId}')" style="padding:5px 8px;font-size:0.75em;">⏹️</button>
+                <button onclick="startExTimer('${timerId}',60)" style="background:var(--red);color:white;border:none;padding:6px 10px;border-radius:6px;font-size:0.75em;font-weight:700;cursor:pointer;">1:00</button>
+                <button onclick="startExTimer('${timerId}',90)" style="background:var(--red);color:white;border:none;padding:6px 10px;border-radius:6px;font-size:0.75em;font-weight:700;cursor:pointer;">1:30</button>
+                <button onclick="startExTimer('${timerId}',120)" style="background:var(--red);color:white;border:none;padding:6px 10px;border-radius:6px;font-size:0.75em;font-weight:700;cursor:pointer;">2:00</button>
+                <button onclick="startExTimer('${timerId}',180)" style="background:var(--red);color:white;border:none;padding:6px 10px;border-radius:6px;font-size:0.75em;font-weight:700;cursor:pointer;">3:00</button>
+                <button onclick="stopExTimer('${timerId}')" style="background:var(--grey);color:white;border:none;padding:6px 10px;border-radius:6px;font-size:0.75em;cursor:pointer;">⏹️</button>
             </div>`;
             
             html += '</div>';
@@ -1604,32 +1604,33 @@ function startExTimer(id, seconds) {
     activeTimers[id] = { remaining: seconds, total: seconds };
     
     const el = document.getElementById('timer_' + id);
-    if(!el) { console.error('Timer element not found:', 'timer_' + id); return; }
-    el.style.color = 'var(--gold)';
+    if(!el) return;
+    el.style.color = '#FFB703';
+    el.textContent = Math.floor(seconds/60) + ':' + (seconds%60).toString().padStart(2,'0');
     
-    activeTimers[id].interval = setInterval(() => {
+    activeTimers[id].interval = setInterval(function() {
         activeTimers[id].remaining--;
-        const r = activeTimers[id].remaining;
-        const min = Math.floor(r / 60);
-        const sec = r % 60;
-        const timerEl = document.getElementById('timer_' + id);
+        var r = activeTimers[id].remaining;
+        var min = Math.floor(r / 60);
+        var sec = r % 60;
+        var timerEl = document.getElementById('timer_' + id);
         if(!timerEl) { stopExTimer(id); return; }
-        timerEl.textContent = `${min}:${sec.toString().padStart(2,'0')}`;
+        timerEl.textContent = min + ':' + (sec < 10 ? '0' + sec : sec);
         
-        if(r <= 5 && r > 0) timerEl.style.color = 'var(--red)';
+        if(r <= 5 && r > 0) timerEl.style.color = '#E63946';
         
         if(r <= 0) {
             stopExTimer(id);
-            timerEl.textContent = '✅ GO!';
-            timerEl.style.color = 'var(--green)';
+            timerEl.textContent = 'GO!';
+            timerEl.style.color = '#06D6A0';
             if(navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
                 osc.connect(gain); gain.connect(ctx.destination);
                 osc.frequency.value = 880; gain.gain.value = 0.3;
-                osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 500);
+                osc.start(); setTimeout(function() { osc.stop(); ctx.close(); }, 500);
             } catch(e) {}
         }
     }, 1000);
